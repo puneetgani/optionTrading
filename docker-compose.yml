@@ -1,0 +1,13 @@
+version: '3'
+
+services:
+  option-trading:
+    build: .
+    container_name: option-trading
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Kolkata  # Set timezone for Indian markets
+    tty: true  # Keep the container running and allow interactive input

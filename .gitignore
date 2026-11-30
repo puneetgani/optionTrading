@@ -1,0 +1,71 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*
+*apiKey*
+*apikey*
+*api_key*
+id_rsa
+id_ed25519
+*private*key*
+*.secret
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# This app writes the Kite access token here
+data/*
+!data/.gitkeep
+
+# Virtualenvs and JS deps
+venv/
+.venv/
+env/
+.env/
+myenv/
+site-packages/
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+dist/
+build/
+.Python
+
+# Large data / model weights
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.pkl
+*.joblib
+*.mlmodel
+*.keras
+*.safetensors
+*.csv
+*.parquet
+*.zip
+*.tar
+*.tar.gz
+
+# Logs and OS/IDE
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.pytest_cache/
+.mypy_cache/
