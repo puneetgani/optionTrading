@@ -1,94 +1,92 @@
 # Option Trading Monitor
 
-A Python application for monitoring options positions, calculating Greeks, and providing AI-powered trading insights.
+[![Python](https://img.shields.io/badge/python-3.9+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+
+A Python monitor for NSE options positions: it pulls market data from Zerodha Kite, computes Black–Scholes Greeks and P&L, and can optionally ask OpenAI for commentary.
+
+## Overview
+
+The app authenticates with Kite, tracks a set of NIFTY and BANKNIFTY option positions, refreshes quotes on a timer, and prints portfolio snapshots. Greeks are calculated in `models/option_greeks.py`. OpenAI integration is optional and off until a valid key is present (`USE_LLM_GUIDANCE` in `config.py`).
+
+This is for education and personal monitoring only. It is not investment advice.
 
 ## Features
 
-- Connect to Zerodha Kite API for real-time market data
-- Track options positions and calculate P&L
-- Calculate option Greeks using Black-Scholes model
-- Visualize positions and portfolio risk metrics
-- Optional AI-powered trading insights using OpenAI GPT
+- Zerodha Kite Connect for NFO instruments and live quotes
+- Position tracking with P&L
+- Black–Scholes Greeks
+- Portfolio tables and matplotlib visualizations
+- Optional OpenAI insights
+- Docker image and Compose file for running the monitor in a container
 
-## Installation
+## Tech stack
 
-1. Clone the repository:
+Python 3.9+, `kiteconnect`, `pandas`, `numpy`, `scipy`, `matplotlib`, `tabulate`, `openai`, `python-dotenv`. Docker is optional.
+
+## Project structure
+
+```
+.
+├── main.py                  # Entry point
+├── config.py                # Env vars and app settings
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── core/
+│   ├── monitor.py           # Monitoring loop
+│   ├── portfolio.py         # Portfolio analysis
+│   └── visualization.py     # Plots
+├── models/option_greeks.py  # Black–Scholes Greeks
+├── services/
+│   ├── kite_service.py      # Kite API
+│   └── llm_service.py       # OpenAI client
+├── utils/
+└── data/                    # Runtime files (gitignored except .gitkeep)
+```
+
+## Setup
+
+**Prerequisites:** Python 3.9 or later, and a [Zerodha Kite Connect](https://kite.trade/) app. An OpenAI key is optional.
+
 ```bash
-git clone <repository-url>
+git clone https://github.com/puneetgani/optionTrading.git
 cd optionTrading
-```
-
-2. Install dependencies:
-```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 ```
 
-3. Create a `.env` file in the project root with your API keys:
+Fill in `.env` (placeholders only in the example file):
+
+```bash
+KITE_API_KEY=your_kite_api_key_here
+KITE_API_SECRET=your_kite_api_secret_here
+OPENAI_API_KEY=your_openai_api_key_here   # optional
 ```
-KITE_API_KEY=your_kite_api_key
-KITE_API_SECRET=your_kite_api_secret
-OPENAI_API_KEY=your_openai_api_key  # Optional for AI insights
-```
+
+`config.py` also uses a risk-free rate of `0.06` and a monitoring interval of `30` seconds. The Kite access token is written to `data/access_token.txt` at runtime and is not committed.
 
 ## Usage
 
-### Running Locally
-
-Run the application:
 ```bash
 python main.py
 ```
 
-### Running with Docker
+On first run, the app prints a Kite login URL. After you sign in, paste the `request_token` from the redirect into the prompt. Subsequent runs reuse the saved access token until it expires.
 
-You can also run the application using Docker:
+`main.py` seeds a few example NIFTY and BANKNIFTY positions for a trial run. Press Ctrl+C to stop the monitor; positions are saved on exit.
+
+### Docker
 
 ```bash
-# Build and start the container
 docker-compose up -d
-
-# View logs
 docker-compose logs -f
-
-# Stop the container
 docker-compose down
 ```
 
-### Authentication
+Compose mounts `./.env` and `./data` into the container. The service is interactive (`tty: true`) so you can paste a request token if needed. The timezone is set to `Asia/Kolkata`.
 
-On first run, you'll need to authenticate with Zerodha:
-1. The application will provide a login URL
-2. Open the URL in your browser and log in to your Zerodha account
-3. After successful login, you'll be redirected to a page with a request token
-4. Copy the request token and paste it into the application when prompted
 
-## Project Structure
-
-```
-optionTrading/
-├── config.py                 # Configuration settings
-├── main.py                   # Entry point
-├── Dockerfile                # Docker configuration
-├── docker-compose.yml        # Docker Compose configuration
-├── utils/                    # Utility functions
-│   ├── logging_setup.py      # Logging configuration
-│   └── helpers.py            # Helper functions
-├── models/                   # Data models
-│   └── option_greeks.py      # Option Greeks calculator
-├── services/                 # External services
-│   ├── kite_service.py       # Kite API interactions
-│   └── llm_service.py        # OpenAI/LLM integration
-├── core/                     # Core functionality
-│   ├── monitor.py            # Main monitoring class
-│   ├── portfolio.py          # Portfolio analysis
-│   └── visualization.py      # Data visualization
-└── data/                     # Data storage
-```
-
-## License
-
-[MIT License](LICENSE)
-
-## Disclaimer
-
-This software is for educational and informational purposes only. It is not intended to provide investment advice. Always do your own research and consult with a licensed financial advisor before making investment decisions.
+Created by [Puneet Gani](https://github.com/puneetgani).
